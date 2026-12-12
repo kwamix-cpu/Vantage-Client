@@ -60,6 +60,9 @@ You need **JDK 25** installed (it can still build the Java 21 jars).
 
 Jars land in `versions/<version>/build/libs/`.
 
+Every push builds each version as its own job on GitHub Actions, and each one has its own download
+(`vantage-client-mc<version>`) under Artifacts on the run page.
+
 ## How multi-version works
 
 The project uses [Stonecutter](https://stonecutter.kikugie.dev/). Code that differs between versions
