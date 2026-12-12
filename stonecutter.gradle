@@ -7,10 +7,6 @@ plugins {
 }
 
 // The version your IDE sees and edits. Switch with: ./gradlew "Set active project to 1.21.8"
-stonecutter active "26.3"
+stonecutter.active "26.3"
 
-// Build every version: ./gradlew chiseledBuild
-stonecutter.registerChiseled tasks.register("chiseledBuild", stonecutter.chiseled) {
-    group = "project"
-    ofTask("build")
-}
+// Build every version with ./gradlew build (Gradle runs it in each version project).

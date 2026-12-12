@@ -16,7 +16,7 @@ jobs:
           java-version: 25
       - uses: gradle/actions/setup-gradle@v4
       - name: Build every Minecraft version
-        run: ./gradlew chiseledBuild --continue --stacktrace
+        run: ./gradlew build --continue --stacktrace
       - name: Upload jars
         if: always()
         uses: actions/upload-artifact@v4

@@ -36,7 +36,7 @@ One jar is built per row. Each jar declares the Minecraft range it runs on.
 You need **JDK 25** installed (it can still build the Java 21 jars).
 
 ```sh
-./gradlew chiseledBuild             # build every version
+./gradlew build                     # build every version
 ./gradlew :1.21.8:build             # build one version
 ./gradlew :26.3:runClient           # launch a dev client
 ```
