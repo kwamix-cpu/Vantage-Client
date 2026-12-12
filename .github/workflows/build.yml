@@ -27,12 +27,14 @@ jobs:
       - name: Inspect Minecraft API (temporary, for porting)
         if: always()
         run: |
-          for v in 26.2 26.3; do
-            jar=$(find ~/.gradle/caches/fabric-loom -path "*minecraft*" -name "*${v}*.jar" ! -name "*sources*" 2>/dev/null | grep -iE "merged|client|minecraft-" | head -1)
-            echo "=== $v: $jar"
-            [ -z "$jar" ] && continue
-            for c in net.minecraft.client.Minecraft net.minecraft.client.Options com.mojang.blaze3d.platform.InputConstants 'com.mojang.blaze3d.platform.InputConstants$Type' net.minecraft.client.KeyMapping net.minecraft.client.gui.screens.Screen; do
-              echo "--- $c"; javap -cp "$jar" "$c" | grep -iE "screen|hide|gui|type|keysym|key_rshift|KeyMapping\(|setScreen|options|class " | head -40
+          for v in 26.1.2 26.2 26.3; do
+            jar=~/.gradle/caches/fabric-loom/minecraftMaven/net/minecraft/minecraft-merged-deobf/$v/minecraft-merged-deobf-$v.jar
+            echo "=== $v"
+            [ -f "$jar" ] || continue
+            echo "--- Minecraft (screen/gui)"; javap -cp "$jar" net.minecraft.client.Minecraft | grep -iE "screen|gui|hide"
+            for c in net.minecraft.client.gui.Gui net.minecraft.client.gui.screens.options.OptionsScreen net.minecraft.client.gui.screens.TitleScreen net.minecraft.client.gui.screens.worldselection.SelectWorldScreen net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen 'com.mojang.blaze3d.platform.InputConstants$Type' net.minecraft.client.KeyMapping; do
+              echo "--- $c"; javap -cp "$jar" "$c" | grep -vE "^\s*(private|static \{)" | head -80
             done
-            echo "--- classes with Screen in name under client/"; unzip -l "$jar" | grep -E "net/minecraft/client/(gui/)?[A-Za-z]*(Screen|Gui)[A-Za-z]*\.class" | head -30
+            echo "--- InputConstants KEY_R*"; javap -cp "$jar" com.mojang.blaze3d.platform.InputConstants | grep -E "KEY_R|KEY_ESC|Type|class"
+            echo "--- classes named *Screen* managers"; unzip -l "$jar" | grep -E "net/minecraft/client/[a-z/]*(ScreenManager|ScreenStack|Screens)\.class"
           done
