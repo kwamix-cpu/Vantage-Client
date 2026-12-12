@@ -2,8 +2,8 @@ plugins {
     id "dev.kikugie.stonecutter"
     // Loom comes in two flavours: "-remap" for obfuscated releases (1.21.11 and older)
     // and the plain plugin for unobfuscated releases (26.1 and newer).
-    id "net.fabricmc.fabric-loom" version "${loom_version}" apply false
-    id "net.fabricmc.fabric-loom-remap" version "${loom_version}" apply false
+    id "net.fabricmc.fabric-loom" version "1.17-SNAPSHOT" apply false
+    id "net.fabricmc.fabric-loom-remap" version "1.17-SNAPSHOT" apply false
 }
 
 // The version your IDE sees and edits. Switch with: ./gradlew "Set active project to 1.21.8"
