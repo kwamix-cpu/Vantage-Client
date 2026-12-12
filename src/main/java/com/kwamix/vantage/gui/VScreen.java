@@ -12,6 +12,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 //? if >=1.21.9 {
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.input.CharacterEvent;
 //?}
 
 /**
@@ -32,6 +33,8 @@ public abstract class VScreen extends Screen {
     protected boolean onScroll(double x, double y, double amount) { return false; }
     /** @param key an InputConstants.KEY_* code */
     protected boolean onKey(int key) { return false; }
+    /** A typed character, for text boxes. */
+    protected boolean onChar(int codepoint) { return false; }
 
     @Override
     public boolean isPauseScreen() { return false; }
@@ -72,6 +75,11 @@ public abstract class VScreen extends Screen {
     public boolean keyPressed(KeyEvent event) {
         return onKey(event.key()) || super.keyPressed(event);
     }
+
+    @Override
+    public boolean charTyped(CharacterEvent event) {
+        return onChar(event.codepoint()) || super.charTyped(event);
+    }
     //?} else {
     /*@Override
     public boolean mouseClicked(double x, double y, int button) {
@@ -91,6 +99,11 @@ public abstract class VScreen extends Screen {
     @Override
     public boolean keyPressed(int key, int scanCode, int modifiers) {
         return onKey(key) || super.keyPressed(key, scanCode, modifiers);
+    }
+
+    @Override
+    public boolean charTyped(char chr, int modifiers) {
+        return onChar(chr) || super.charTyped(chr, modifiers);
     }
     *///?}
 

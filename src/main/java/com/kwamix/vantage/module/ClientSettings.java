@@ -7,7 +7,7 @@ import com.kwamix.vantage.setting.NumberSetting;
 
 /** Settings for the client's own look and feel. Always on; shown under "Client" in the GUI. */
 public final class ClientSettings extends Module {
-    public final ColorSetting accent = add(new ColorSetting("accent", "Accent Color", 0xFF5A8CFF));
+    public final ColorSetting accent = add(new ColorSetting("accent", "Accent Color", 0xFF22CCE6));
     public final ModeSetting theme = add(new ModeSetting("theme", "Theme", "Dark", "Dark", "Midnight", "Light"));
     public final BooleanSetting customMenu = add(new BooleanSetting("custom_menu", "Custom Main Menu", true));
     public final BooleanSetting snapping = add(new BooleanSetting("hud_snapping", "HUD Snapping", true));

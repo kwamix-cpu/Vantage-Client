@@ -6,6 +6,7 @@ import com.google.gson.JsonPrimitive;
 /** An ARGB colour. The GUI cycles through a palette; a full picker can come later. */
 public final class ColorSetting extends Setting<Integer> {
     public static final int[] PALETTE = {
+        0xFF22CCE6, // cyan
         0xFF5A8CFF, // blue
         0xFF8B5CF6, // violet
         0xFFEC4899, // pink
