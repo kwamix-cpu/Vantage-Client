@@ -24,3 +24,15 @@ jobs:
           name: vantage-client-jars
           path: versions/*/build/libs/*.jar
           if-no-files-found: ignore
+      - name: Inspect Minecraft API (temporary, for porting)
+        if: always()
+        run: |
+          for v in 26.2 26.3; do
+            jar=$(find ~/.gradle/caches/fabric-loom -path "*minecraft*" -name "*${v}*.jar" ! -name "*sources*" 2>/dev/null | grep -iE "merged|client|minecraft-" | head -1)
+            echo "=== $v: $jar"
+            [ -z "$jar" ] && continue
+            for c in net.minecraft.client.Minecraft net.minecraft.client.Options com.mojang.blaze3d.platform.InputConstants 'com.mojang.blaze3d.platform.InputConstants$Type' net.minecraft.client.KeyMapping net.minecraft.client.gui.screens.Screen; do
+              echo "--- $c"; javap -cp "$jar" "$c" | grep -iE "screen|hide|gui|type|keysym|key_rshift|KeyMapping\(|setScreen|options|class " | head -40
+            done
+            echo "--- classes with Screen in name under client/"; unzip -l "$jar" | grep -E "net/minecraft/client/(gui/)?[A-Za-z]*(Screen|Gui)[A-Za-z]*\.class" | head -30
+          done
