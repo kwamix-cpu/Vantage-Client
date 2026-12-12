@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "vantage",
+  "version": "${version}",
+  "name": "Vantage Client",
+  "description": "A PvP client: HUD, quality of life and performance features.",
+  "authors": ["KwamiX"],
+  "license": "All-Rights-Reserved",
+  "icon": "assets/vantage/icon.png",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["com.kwamix.vantage.VantageClient"]
+  },
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "fabric-api": "*",
+    "minecraft": "${minecraft_dependency}",
+    "java": ">=${java_version}"
+  }
+}

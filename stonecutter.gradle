@@ -1,0 +1,16 @@
+plugins {
+    id "dev.kikugie.stonecutter"
+    // Loom comes in two flavours: "-remap" for obfuscated releases (1.21.11 and older)
+    // and the plain plugin for unobfuscated releases (26.1 and newer).
+    id "net.fabricmc.fabric-loom" version "${loom_version}" apply false
+    id "net.fabricmc.fabric-loom-remap" version "${loom_version}" apply false
+}
+
+// The version your IDE sees and edits. Switch with: ./gradlew "Set active project to 1.21.8"
+stonecutter active "26.3"
+
+// Build every version: ./gradlew chiseledBuild
+stonecutter.registerChiseled tasks.register("chiseledBuild", stonecutter.chiseled) {
+    group = "project"
+    ofTask("build")
+}

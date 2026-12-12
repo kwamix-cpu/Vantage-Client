@@ -1,0 +1,71 @@
+import groovy.xml.XmlSlurper
+
+// This script runs once per Minecraft version in settings.gradle.
+def mcVersion = stonecutter.current.version
+def unobfuscated = stonecutter.eval(mcVersion, ">=26.1")
+def javaVersion = unobfuscated ? 25 : 21
+
+apply plugin: unobfuscated ? "net.fabricmc.fabric-loom" : "net.fabricmc.fabric-loom-remap"
+apply plugin: "maven-publish"
+
+version = "${mod_version}+${mcVersion}"
+group = maven_group
+base { archivesName = archives_base_name }
+
+repositories {
+    // Add more mod repositories here (Modrinth maven, etc.) as features need them.
+}
+
+// Picks the newest Fabric API built for this Minecraft version, unless
+// fabric_api_version is set in versions/<mc>/gradle.properties.
+def resolveFabricApi = { String mc ->
+    if (project.hasProperty("fabric_api_version")) return project.property("fabric_api_version")
+    def url = new URL("https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-api/maven-metadata.xml")
+    def meta = new XmlSlurper().parseText(url.getText("UTF-8"))
+    def match = meta.versioning.versions.version*.text().findAll { it.endsWith("+" + mc) }
+    if (match.isEmpty()) throw new GradleException("No Fabric API release found for Minecraft ${mc}")
+    return match.last()
+}
+def fabricApi = resolveFabricApi(mcVersion)
+
+dependencies {
+    minecraft "com.mojang:minecraft:${mcVersion}"
+    if (unobfuscated) {
+        implementation "net.fabricmc:fabric-loader:${loader_version}"
+        implementation "net.fabricmc.fabric-api:fabric-api:${fabricApi}"
+    } else {
+        // Mojang's official names on old versions too, so code reads the same everywhere.
+        mappings loom.officialMojangMappings()
+        modImplementation "net.fabricmc:fabric-loader:${loader_version}"
+        modImplementation "net.fabricmc.fabric-api:fabric-api:${fabricApi}"
+    }
+}
+
+loom {
+    runConfigs.all {
+        ideConfigGenerated true
+        runDir "../../run"
+    }
+}
+
+processResources {
+    def props = [
+        version            : project.version,
+        minecraft_dependency: project.property("minecraft_dependency"),
+        java_version       : javaVersion,
+    ]
+    inputs.properties props
+    filesMatching("fabric.mod.json") { expand props }
+}
+
+java {
+    withSourcesJar()
+    sourceCompatibility = JavaVersion.toVersion(javaVersion)
+    targetCompatibility = JavaVersion.toVersion(javaVersion)
+}
+
+tasks.withType(JavaCompile).configureEach {
+    it.options.release = javaVersion
+    it.options.encoding = "UTF-8"
+}
+
