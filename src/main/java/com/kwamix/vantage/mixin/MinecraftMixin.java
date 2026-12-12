@@ -9,8 +9,12 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
 
-/** Swaps the vanilla title screen for Vantage's whenever the game tries to open it. */
-@Mixin(Minecraft.class)
+/** Swaps the vanilla title screen for Vantage's whenever the game opens it (Gui.setScreen from 26.2). */
+//? if >=26.2 {
+@Mixin(net.minecraft.client.gui.Gui.class)
+//?} else {
+/*@Mixin(Minecraft.class)
+*///?}
 public abstract class MinecraftMixin {
     @ModifyVariable(method = "setScreen", at = @At("HEAD"), argsOnly = true)
     private Screen vantage$replaceTitleScreen(Screen screen) {

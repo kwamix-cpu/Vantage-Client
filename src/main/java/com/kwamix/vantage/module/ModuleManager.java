@@ -1,6 +1,7 @@
 package com.kwamix.vantage.module;
 
 import com.kwamix.vantage.platform.HudGraphics;
+import com.kwamix.vantage.platform.Screens;
 import net.minecraft.client.Minecraft;
 
 import java.util.ArrayList;
@@ -42,8 +43,8 @@ public final class ModuleManager {
 
     public void renderHud(HudGraphics g) {
         Minecraft mc = Minecraft.getInstance();
-        if (mc.options.hideGui || mc.player == null) return;
-        if (mc.screen instanceof com.kwamix.vantage.gui.screen.HudEditorScreen) return; // the editor draws them itself
+        if (Screens.hudHidden() || mc.player == null) return;
+        if (Screens.current() instanceof com.kwamix.vantage.gui.screen.HudEditorScreen) return; // the editor draws them itself
         int w = mc.getWindow().getGuiScaledWidth();
         int h = mc.getWindow().getGuiScaledHeight();
         for (HudModule m : hud()) {

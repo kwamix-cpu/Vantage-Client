@@ -19,9 +19,15 @@ public final class Keys {
     /*private static final String CATEGORY = "key.categories.vantage";
     *///?}
 
+    //? if >=26.3 {
+    private static final InputConstants.Type KEYBOARD = InputConstants.Type.KEYBOARD;
+    //?} else {
+    /*private static final InputConstants.Type KEYBOARD = InputConstants.Type.KEYSYM;
+    *///?}
+
     /** @param key an InputConstants.KEY_* value */
     public static KeyMapping register(String name, int key) {
-        KeyMapping mapping = new KeyMapping("key.vantage." + name, InputConstants.Type.KEYSYM, key, CATEGORY);
+        KeyMapping mapping = new KeyMapping("key.vantage." + name, KEYBOARD, key, CATEGORY);
         //? if >=26.1 {
         return KeyMappingHelper.registerKeyMapping(mapping);
         //?} else {

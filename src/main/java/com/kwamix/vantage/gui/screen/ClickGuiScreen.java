@@ -7,6 +7,7 @@ import com.kwamix.vantage.gui.widget.VButton;
 import com.kwamix.vantage.module.Category;
 import com.kwamix.vantage.module.Module;
 import com.kwamix.vantage.platform.HudGraphics;
+import com.kwamix.vantage.platform.Screens;
 import com.kwamix.vantage.setting.*;
 import com.kwamix.vantage.ui.Anim;
 import com.kwamix.vantage.ui.Theme;
@@ -64,7 +65,7 @@ public final class ClickGuiScreen extends VScreen {
         wh = Math.min(290, height - 20);
         wx = (width - ww) / 2;
         wy = (height - wh) / 2;
-        editHud = new VButton("Edit HUD Layout", true, () -> minecraft.setScreen(new HudEditorScreen(this)))
+        editHud = new VButton("Edit HUD Layout", true, () -> Screens.open(new HudEditorScreen(this)))
                 .bounds(wx + 8, wy + wh - 28, SIDEBAR - 16, 20);
     }
 
@@ -269,6 +270,6 @@ public final class ClickGuiScreen extends VScreen {
     @Override
     public void onClose() {
         VantageClient.config().save();
-        minecraft.setScreen(parent);
+        Screens.open(parent);
     }
 }

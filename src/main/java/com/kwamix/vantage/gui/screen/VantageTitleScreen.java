@@ -4,11 +4,11 @@ import com.kwamix.vantage.VantageClient;
 import com.kwamix.vantage.gui.VScreen;
 import com.kwamix.vantage.gui.widget.VButton;
 import com.kwamix.vantage.platform.HudGraphics;
+import com.kwamix.vantage.platform.Screens;
 import com.kwamix.vantage.ui.Anim;
 import com.kwamix.vantage.ui.Theme;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen;
-import net.minecraft.client.gui.screens.options.OptionsScreen;
 import net.minecraft.client.gui.screens.worldselection.SelectWorldScreen;
 
 import java.util.ArrayList;
@@ -33,15 +33,15 @@ public final class VantageTitleScreen extends VScreen {
         int bw = 170, bh = 22, gap = 6;
         int x = Math.max(30, width / 10);
         int y = height / 2 - 30;
-        buttons.add(new VButton("Singleplayer", true, () -> minecraft.setScreen(new SelectWorldScreen(this))).bounds(x, y, bw, bh));
-        buttons.add(new VButton("Multiplayer", false, () -> minecraft.setScreen(new JoinMultiplayerScreen(this))).bounds(x, y += bh + gap, bw, bh));
-        buttons.add(new VButton("Options", false, () -> minecraft.setScreen(new OptionsScreen(this, minecraft.options))).bounds(x, y += bh + gap, bw, bh));
-        buttons.add(new VButton("Vantage Settings", false, () -> minecraft.setScreen(new ClickGuiScreen(this))).bounds(x, y += bh + gap, bw, bh));
+        buttons.add(new VButton("Singleplayer", true, () -> Screens.open(new SelectWorldScreen(this))).bounds(x, y, bw, bh));
+        buttons.add(new VButton("Multiplayer", false, () -> Screens.open(new JoinMultiplayerScreen(this))).bounds(x, y += bh + gap, bw, bh));
+        buttons.add(new VButton("Options", false, () -> Screens.open(Screens.options(this))).bounds(x, y += bh + gap, bw, bh));
+        buttons.add(new VButton("Vantage Settings", false, () -> Screens.open(new ClickGuiScreen(this))).bounds(x, y += bh + gap, bw, bh));
         buttons.add(new VButton("Quit Game", false, () -> minecraft.stop()).bounds(x, y += bh + gap, bw, bh));
 
         vanilla = new VButton("Vanilla Menu", false, () -> {
             openingVanilla = true;
-            minecraft.setScreen(new TitleScreen());
+            Screens.open(new TitleScreen());
             openingVanilla = false;
         }).bounds(width - 96, height - 28, 88, 20);
     }

@@ -4,6 +4,7 @@ import com.kwamix.vantage.VantageClient;
 import com.kwamix.vantage.gui.VScreen;
 import com.kwamix.vantage.module.HudModule;
 import com.kwamix.vantage.platform.HudGraphics;
+import com.kwamix.vantage.platform.Screens;
 import com.kwamix.vantage.ui.Theme;
 import net.minecraft.client.gui.screens.Screen;
 
@@ -135,6 +136,6 @@ public final class HudEditorScreen extends VScreen {
     @Override
     public void onClose() {
         VantageClient.config().save();
-        minecraft.setScreen(parent);
+        Screens.open(parent);
     }
 }

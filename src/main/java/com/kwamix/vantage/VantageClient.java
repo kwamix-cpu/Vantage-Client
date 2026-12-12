@@ -6,6 +6,7 @@ import com.kwamix.vantage.module.ClientSettings;
 import com.kwamix.vantage.module.ModuleManager;
 import com.kwamix.vantage.platform.Hud;
 import com.kwamix.vantage.platform.Keys;
+import com.kwamix.vantage.platform.Screens;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
@@ -33,7 +34,7 @@ public final class VantageClient implements ClientModInitializer {
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (menuKey.consumeClick()) {
-                if (client.screen == null) client.setScreen(new ClickGuiScreen(null));
+                if (Screens.current() == null) Screens.open(new ClickGuiScreen(null));
             }
             modules.tick();
         });
