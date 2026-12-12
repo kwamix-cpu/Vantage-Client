@@ -7,13 +7,14 @@ import com.kwamix.vantage.VantageClient;
 import com.kwamix.vantage.module.HudModule;
 import com.kwamix.vantage.module.Module;
 import com.kwamix.vantage.module.ModuleManager;
+import com.kwamix.vantage.setting.Setting;
 import net.fabricmc.loader.api.FabricLoader;
 
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
-/** Saves which modules are on and where HUD modules sit, in config/vantage.json. */
+/** Saves module state, settings and HUD positions to config/vantage.json. */
 public final class ConfigManager {
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
     private final Path file = FabricLoader.getInstance().getConfigDir().resolve("vantage.json");
@@ -32,7 +33,17 @@ public final class ConfigManager {
                 if (o == null) continue;
                 if (o.has("enabled")) m.setEnabled(o.get("enabled").getAsBoolean());
                 if (m instanceof HudModule hud && o.has("x") && o.has("y")) {
-                    hud.setPosition(o.get("x").getAsInt(), o.get("y").getAsInt());
+                    hud.setFraction(o.get("x").getAsDouble(), o.get("y").getAsDouble());
+                }
+                JsonObject settings = o.getAsJsonObject("settings");
+                if (settings == null) continue;
+                for (Setting<?> s : m.settings()) {
+                    if (!settings.has(s.id())) continue;
+                    try {
+                        s.fromJson(settings.get(s.id()));
+                    } catch (Exception e) {
+                        VantageClient.LOGGER.warn("Bad value for {}.{}, using default", m.id(), s.id());
+                    }
                 }
             }
         } catch (Exception e) {
@@ -46,9 +57,12 @@ public final class ConfigManager {
             JsonObject o = new JsonObject();
             o.addProperty("enabled", m.isEnabled());
             if (m instanceof HudModule hud) {
-                o.addProperty("x", hud.x());
-                o.addProperty("y", hud.y());
+                o.addProperty("x", hud.fx());
+                o.addProperty("y", hud.fy());
             }
+            JsonObject settings = new JsonObject();
+            for (Setting<?> s : m.settings()) settings.add(s.id(), s.toJson());
+            o.add("settings", settings);
             saved.add(m.id(), o);
         }
         JsonObject root = new JsonObject();

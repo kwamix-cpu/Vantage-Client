@@ -2,8 +2,10 @@ package com.kwamix.vantage.module;
 
 public enum Category {
     HUD("HUD"),
+    COMBAT("Combat"),
     PLAYER("Player"),
-    RENDER("Render");
+    RENDER("Render"),
+    CLIENT("Client");
 
     public final String displayName;
 

@@ -1,6 +1,5 @@
 package com.kwamix.vantage.module;
 
-import com.kwamix.vantage.module.modules.*;
 import com.kwamix.vantage.platform.HudGraphics;
 import net.minecraft.client.Minecraft;
 
@@ -11,21 +10,31 @@ import java.util.Optional;
 
 public final class ModuleManager {
     private final List<Module> modules = new ArrayList<>();
+    private final ClientSettings clientSettings = new ClientSettings();
 
     public ModuleManager() {
-        add(new FpsModule());
-        add(new CoordinatesModule());
-        add(new CpsModule());
-        add(new ToggleSprintModule());
+        add(clientSettings);
+        add(new WatermarkHud());
+        // Gameplay modules get registered here.
     }
 
     private void add(Module module) { modules.add(module); }
 
     public List<Module> all() { return Collections.unmodifiableList(modules); }
 
+    public List<Module> in(Category category) {
+        return modules.stream().filter(m -> m.category() == category).toList();
+    }
+
+    public List<HudModule> hud() {
+        return modules.stream().filter(m -> m instanceof HudModule).map(m -> (HudModule) m).toList();
+    }
+
     public Optional<Module> byId(String id) {
         return modules.stream().filter(m -> m.id().equals(id)).findFirst();
     }
+
+    public ClientSettings clientSettings() { return clientSettings; }
 
     public void tick() {
         for (Module m : modules) if (m.isEnabled()) m.onTick();
@@ -34,8 +43,11 @@ public final class ModuleManager {
     public void renderHud(HudGraphics g) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.options.hideGui || mc.player == null) return;
-        for (Module m : modules) {
-            if (m.isEnabled() && m instanceof HudModule hud) hud.render(g);
+        if (mc.screen instanceof com.kwamix.vantage.gui.screen.HudEditorScreen) return; // the editor draws them itself
+        int w = mc.getWindow().getGuiScaledWidth();
+        int h = mc.getWindow().getGuiScaledHeight();
+        for (HudModule m : hud()) {
+            if (m.isEnabled() && m.visible()) m.render(g, w, h, false);
         }
     }
 }

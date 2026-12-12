@@ -3,17 +3,34 @@
 A Minecraft PvP client for Fabric, covering **Minecraft 1.21 through 26.3** from one codebase.
 It focuses on legit features: HUD info, quality of life and performance.
 
-## Features (v0.1)
+## What's in it (v0.1)
 
-| Module | What it does | Default |
-|---|---|---|
-| FPS | Shows frames per second | On |
-| CPS | Left and right clicks per second | On |
-| Coordinates | Shows your block position | Off |
-| Toggle Sprint | Always sprint | Off |
+This first version is the client's interface only. Gameplay modules come next.
 
-Press **Right Shift** in game to open the Vantage menu (rebindable in Controls).
-Settings are saved to `config/vantage.json`.
+- **Main menu**: a custom title screen over the vanilla panorama (Singleplayer, Multiplayer, Options, Vantage Settings, Quit). Turn it off in Client Settings, or use the Vanilla Menu button.
+- **Click GUI** (Right Shift in game): categories on the left, module cards with animated switches on the right. Cards expand to show settings: toggles, sliders, mode pickers and colour pickers.
+- **HUD system and editor**: HUD elements are positioned relative to screen size, and the editor lets you drag them with snapping to edges, the centre and each other.
+- **Client Settings**: accent colour, theme (Dark, Midnight, Light), HUD background opacity, snapping and the custom menu toggle.
+- **Watermark**: the Vantage logo on the HUD, so the editor has something to move.
+
+Everything is saved to `config/vantage.json`.
+
+### Adding a module
+
+```java
+public final class MyModule extends Module {
+    private final BooleanSetting option = add(new BooleanSetting("option", "Some Option", true));
+
+    public MyModule() {
+        super("my_module", "My Module", "What it does.", Category.PLAYER, false);
+    }
+
+    @Override public void onTick() { /* runs every tick while enabled */ }
+}
+```
+
+Register it in `ModuleManager`'s constructor and it appears in the click GUI with its settings.
+For on-screen elements extend `HudModule` instead and implement `width()`, `height()` and `draw(...)`.
 
 ## Supported versions
 
@@ -67,10 +84,14 @@ Versions up to 1.21.11 use Mojang's official mappings, matching the names used b
 ```
 src/main/java/com/kwamix/vantage/
   VantageClient.java      entrypoint
-  module/                 Module, HudModule, ModuleManager, Category
-  module/modules/         the features
+  module/                 Module, HudModule, ModuleManager, ClientSettings, WatermarkHud
+  setting/                Boolean, Number, Mode and Color settings
+  gui/VScreen.java        base screen: one set of render/input hooks for every version
+  gui/screen/             title screen, click GUI, HUD editor
+  gui/widget/             buttons and switches
+  ui/                     theme colours and animation helper
   config/                 save/load to config/vantage.json
-  gui/                    the in-game menu
-  platform/               version-specific glue (HUD, key bindings, ids)
+  mixin/                  swaps in the custom title screen
+  platform/               version-specific glue (drawing, HUD hook, key bindings, ids)
 versions/<mc>/gradle.properties   per-version settings
 ```
