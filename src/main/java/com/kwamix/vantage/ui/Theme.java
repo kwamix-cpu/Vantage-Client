@@ -11,22 +11,26 @@ public final class Theme {
 
     public static int accent() { return VantageClient.settings().accent.get(); }
     public static int accentDim() { return withAlpha(accent(), 0x55); }
+    /** The violet that accent gradients fade into. */
+    public static int accent2() { return 0xFF8B5CF6; }
+    public static int good() { return 0xFF22C55E; }
+    public static int warn() { return 0xFFF59E0B; }
 
     public static int overlay() { return light() ? 0x60FFFFFF : 0x90000000; }
 
     public static int window() {
         return switch (mode()) {
-            case "Midnight" -> 0xF00A0C14;
-            case "Light" -> 0xF0F3F4F7;
-            default -> 0xF0141720;
+            case "Midnight" -> 0xF60A0C14;
+            case "Light" -> 0xF6F3F4F7;
+            default -> 0xF6151C26;
         };
     }
 
     public static int sidebar() {
         return switch (mode()) {
-            case "Midnight" -> 0xF006070C;
-            case "Light" -> 0xF0E4E6EC;
-            default -> 0xF00E1017;
+            case "Midnight" -> 0xF606070C;
+            case "Light" -> 0xF6E4E6EC;
+            default -> 0xF6111720;
         };
     }
 
@@ -34,15 +38,18 @@ public final class Theme {
         return switch (mode()) {
             case "Midnight" -> 0xFF12151F;
             case "Light" -> 0xFFFFFFFF;
-            default -> 0xFF1C2030;
+            default -> 0xFF1B2531;
         };
     }
 
-    public static int cardHover() { return light() ? 0xFFF0F2F8 : 0xFF242A3D; }
-    public static int border() { return light() ? 0xFFD0D4DE : 0xFF2A3045; }
-    public static int text() { return light() ? 0xFF1A1D26 : 0xFFF2F4F8; }
-    public static int subtext() { return light() ? 0xFF6B7080 : 0xFF8A90A6; }
-    public static int track() { return light() ? 0xFFD5D9E2 : 0xFF2E3448; }
+    public static int cardHover() { return light() ? 0xFFF0F2F8 : 0xFF23303D; }
+    public static int border() { return light() ? 0xFFD0D4DE : 0xFF2A3644; }
+    public static int text() { return light() ? 0xFF1A1D26 : 0xFFE8EBF0; }
+    public static int subtext() { return light() ? 0xFF6B7080 : 0xFF7C8794; }
+    public static int track() { return light() ? 0xFFD5D9E2 : 0xFF3B4858; }
+
+    /** Slightly raised surface used for the search box, chips and the active sidebar item. */
+    public static int raised() { return light() ? 0xFFE9ECF2 : 0xFF202B38; }
 
     public static int hudBackground() {
         int alpha = (int) Math.round(VantageClient.settings().hudOpacity.get() * 255);
