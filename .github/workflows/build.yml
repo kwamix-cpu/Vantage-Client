@@ -33,14 +33,18 @@ jobs:
       - name: Inspect Minecraft API (temporary, for porting)
         if: always() && startsWith(matrix.mc, '26.')
         run: |
-          for v in ${{ matrix.mc }}; do
-            jar=~/.gradle/caches/fabric-loom/minecraftMaven/net/minecraft/minecraft-merged-deobf/$v/minecraft-merged-deobf-$v.jar
-            echo "=== $v"
-            [ -f "$jar" ] || continue
-            echo "--- Minecraft (screen/gui)"; javap -cp "$jar" net.minecraft.client.Minecraft | grep -iE "screen|gui|hide"
-            for c in net.minecraft.client.gui.Gui net.minecraft.client.gui.screens.options.OptionsScreen net.minecraft.client.gui.screens.TitleScreen net.minecraft.client.gui.screens.worldselection.SelectWorldScreen net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen 'com.mojang.blaze3d.platform.InputConstants$Type' net.minecraft.client.KeyMapping; do
-              echo "--- $c"; javap -cp "$jar" "$c" | grep -vE "^\s*(private|static \{)" | head -80
-            done
-            echo "--- InputConstants KEY_R*"; javap -cp "$jar" com.mojang.blaze3d.platform.InputConstants | grep -E "KEY_R|KEY_ESC|Type|class"
-            echo "--- classes named *Screen* managers"; unzip -l "$jar" | grep -E "net/minecraft/client/[a-z/]*(ScreenManager|ScreenStack|Screens)\.class"
+          set +e
+          v=${{ matrix.mc }}
+          jar=~/.gradle/caches/fabric-loom/minecraftMaven/net/minecraft/minecraft-merged-deobf/$v/minecraft-merged-deobf-$v.jar
+          echo "=== $v"
+          echo "--- TitleScreen OptionsScreen call"; javap -c -p -cp "$jar" net.minecraft.client.gui.screens.TitleScreen | grep -B4 'OptionsScreen."<init>"'
+          echo "--- OptionsScreen ctor"; javap -p -cp "$jar" net.minecraft.client.gui.screens.options.OptionsScreen | grep 'OptionsScreen('
+          echo "--- classes with setScreen/screen()"
+          mkdir -p /tmp/mc && cd /tmp/mc && unzip -qo "$jar" 'net/minecraft/client/*.class' 'net/minecraft/client/gui/*.class' 'net/minecraft/client/gui/screens/*.class'
+          for f in $(ls net/minecraft/client/*.class net/minecraft/client/gui/*.class net/minecraft/client/gui/screens/*.class | grep -v '\$'); do
+            c=${f%.class}; out=$(javap -cp . "${c//\//.}" 2>/dev/null | grep -E "setScreen|Screen screen\(|Screen getScreen|Screen screen;|hideGui|isGuiHidden|ScreenManager")
+            [ -n "$out" ] && echo "## ${c//\//.}" && echo "$out"
           done
+          echo "--- Minecraft public fields/methods with Manager/gui"; javap -cp . net.minecraft.client.Minecraft | grep -iE "manager|gui|screen" | head -40
+          echo "--- InputConstants\$Type"; javap -cp . 'com.mojang.blaze3d.platform.InputConstants$Type' 2>/dev/null || javap -cp "$jar" 'com.mojang.blaze3d.platform.InputConstants$Type'
+          echo "--- KeyMapping ctors"; javap -cp "$jar" net.minecraft.client.KeyMapping | grep 'KeyMapping('
