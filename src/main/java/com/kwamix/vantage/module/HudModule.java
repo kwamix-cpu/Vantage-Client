@@ -23,6 +23,9 @@ public abstract class HudModule extends Module {
         this.fy = fy;
     }
 
+    /** True for elements that draw their own background (like Keystrokes), so the shared box is skipped. */
+    protected boolean drawsOwnBackground() { return false; }
+
     /** Extra visibility rule on top of the on/off switch. */
     public boolean visible() { return true; }
 
@@ -35,7 +38,7 @@ public abstract class HudModule extends Module {
     public final void render(HudGraphics g, int screenW, int screenH, boolean editing) {
         int x = x(screenW);
         int y = y(screenH);
-        if (background.get()) g.fill(x, y, x + width(), y + height(), Theme.hudBackground());
+        if (background.get() && !drawsOwnBackground()) g.rounded(x, y, x + width(), y + height(), 3, Theme.hudBackground());
         draw(g, x, y, editing);
     }
 

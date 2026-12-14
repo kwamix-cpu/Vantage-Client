@@ -55,6 +55,22 @@ public abstract class VScreen extends Screen {
     }
     *///?}
 
+    // In a world, vanilla blurs the whole game behind every screen, which costs a lot of frame time.
+    // Vantage screens draw their own dim overlay instead, so the blur is skipped there.
+    //? if >=26.1 {
+    @Override
+    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+        if (minecraft != null && minecraft.level != null) return;
+        super.extractBackground(graphics, mouseX, mouseY, delta);
+    }
+    //?} else {
+    /*@Override
+    public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float delta) {
+        if (minecraft != null && minecraft.level != null) return;
+        super.renderBackground(graphics, mouseX, mouseY, delta);
+    }
+    *///?}
+
     //? if >=1.21.9 {
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {

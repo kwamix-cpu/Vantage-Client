@@ -40,6 +40,7 @@ public final class VantageClient implements ClientModInitializer {
         });
 
         Hud.register(modules::renderHud);
+        com.kwamix.vantage.module.hud.Combat.register();
         ClientLifecycleEvents.CLIENT_STOPPING.register(client -> config.save());
 
         LOGGER.info("Vantage Client {} loaded", version());
