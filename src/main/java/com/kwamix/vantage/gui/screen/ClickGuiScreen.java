@@ -10,7 +10,7 @@ import com.kwamix.vantage.platform.Screens;
 import com.kwamix.vantage.platform.Session;
 import com.kwamix.vantage.setting.*;
 import com.kwamix.vantage.ui.Anim;
-import com.kwamix.vantage.ui.Art;
+import com.kwamix.vantage.ui.Icon;
 import com.kwamix.vantage.ui.Theme;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.gui.screens.Screen;
@@ -116,8 +116,8 @@ public final class ClickGuiScreen extends VScreen {
     private void drawSidebar(HudGraphics g, int mx, int my) {
         // logo block
         int logoH = 24;
-        Art.LOGO.draw(g, wx + 10, wy + 10, logoH);
-        int tx = wx + 12 + Art.LOGO.widthFor(logoH) + 4;
+        Icon.LOGO.draw(g, wx + 10, wy + 10, logoH);
+        int tx = wx + 12 + Icon.LOGO.widthFor(logoH) + 4;
         g.text(trim(g, "§lVANTAGE CLIENT", wx + sidebar - tx - 6), tx, wy + 13, Theme.text(), false);
         g.text("v" + VantageClient.version(), tx, wy + 24, Theme.accent(), false);
 
@@ -215,7 +215,7 @@ public final class ClickGuiScreen extends VScreen {
         boolean hovered = inside(mx, my, left, y, sw, h);
         int border = searchFocused ? Theme.accent() : hovered ? Theme.blend(Theme.border(), Theme.subtext(), 0.4) : Theme.border();
         g.roundedOutline(left, y, left + sw, y + h, 4, border, Theme.raised());
-        Art.ICON_SEARCH.draw(g, left + 6, y + 4, 10, Theme.subtext());
+        Icon.SEARCH.draw(g, left + 6, y + 4, 10, Theme.subtext());
         int textX = left + 20;
         if (query.isEmpty() && !searchFocused) {
             g.text(trim(g, "Search mods and settings...", sw - 26), textX, y + 5, Theme.subtext(), false);
@@ -464,7 +464,7 @@ public final class ClickGuiScreen extends VScreen {
         int panelH = 26 + (modules.isEmpty() ? 44 : rows * (tileH + 6)) + 4;
 
         g.roundedOutline(x, y, x + w, y + panelH, 6, Theme.border(), Theme.withAlpha(Theme.card(), 0xC0));
-        Art.ICON_HUD.draw(g, x + 9, y + 9, 9, Theme.subtext());
+        Icon.HUD.draw(g, x + 9, y + 9, 9, Theme.subtext());
         g.text("§l" + (query.isEmpty() ? "MODULES" : "MATCHES"), x + 22, y + 10, Theme.text(), false);
 
         if (selected == Category.HUD && query.isEmpty()) {
@@ -488,6 +488,7 @@ public final class ClickGuiScreen extends VScreen {
             Module m = modules.get(i);
             int tx = x + 8 + (i % cols) * (tileW + 6);
             int tyy = ty + (i / cols) * (tileH + 6);
+            if (tyy > clipBottom || tyy + tileH < clipTop) continue; // off screen: skip the draw
             drawTile(g, m, m == current, tx, tyy, tileW, tileH, mx, my, clipTop, clipBottom);
         }
         return y + panelH;

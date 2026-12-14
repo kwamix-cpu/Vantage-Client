@@ -22,6 +22,7 @@ public final class HudGraphics {
     public HudGraphics(GuiGraphics graphics) { this.graphics = graphics; }
     *///?}
 
+
     // ---- text ----
 
     /** Draws text. Color is ARGB, e.g. 0xFFFFFFFF for opaque white. */
@@ -66,24 +67,34 @@ public final class HudGraphics {
         fill(x2 - 1, y1 + 1, x2, y2 - 1, color);
     }
 
-    /** A filled rectangle with rounded corners, built from horizontal strips. */
+    private static final String CIRCLE = "textures/gui/circle.png";
+    private static final int CIRCLE_SIZE = 64;
+
+    /** A filled rectangle with smooth rounded corners: three fills and four corner quarters. */
     public void rounded(int x1, int y1, int x2, int y2, int radius, int color) {
         int r = Math.min(radius, Math.min((x2 - x1) / 2, (y2 - y1) / 2));
         if (r <= 0) { fill(x1, y1, x2, y2, color); return; }
-        fill(x1, y1 + r, x2, y2 - r, color);
-        for (int i = 0; i < r; i++) {
-            double dy = r - i - 0.5;
-            int inset = (int) Math.round(r - Math.sqrt(r * r - dy * dy));
-            fill(x1 + inset, y1 + i, x2 - inset, y1 + i + 1, color);
-            fill(x1 + inset, y2 - i - 1, x2 - inset, y2 - i, color);
-        }
+        if ((color >>> 24) == 0) return;
+        fill(x1 + r, y1, x2 - r, y2, color);
+        fill(x1, y1 + r, x1 + r, y2 - r, color);
+        fill(x2 - r, y1 + r, x2, y2 - r, color);
+        corners(x1, y1, x2, y2, r, color, color);
+    }
+
+    /** The four corner quarters of a rounded rectangle; left corners use one colour, right the other. */
+    private void corners(int x1, int y1, int x2, int y2, int r, int left, int right) {
+        int half = CIRCLE_SIZE / 2;
+        image(CIRCLE, x1, y1, r, r, 0, 0, half, half, CIRCLE_SIZE, CIRCLE_SIZE, left);
+        image(CIRCLE, x2 - r, y1, r, r, half, 0, half, half, CIRCLE_SIZE, CIRCLE_SIZE, right);
+        image(CIRCLE, x1, y2 - r, r, r, 0, half, half, half, CIRCLE_SIZE, CIRCLE_SIZE, left);
+        image(CIRCLE, x2 - r, y2 - r, r, r, half, half, half, half, CIRCLE_SIZE, CIRCLE_SIZE, right);
     }
 
     /** Left-to-right gradient, drawn as thin vertical strips. */
     public void hGradient(int x1, int y1, int x2, int y2, int left, int right) {
         int w = x2 - x1;
         if (w <= 0) return;
-        int step = Math.max(1, w / 48);
+        int step = Math.max(2, w / 16);
         for (int x = x1; x < x2; x += step) {
             int e = Math.min(x2, x + step);
             fill(x, y1, e, y2, com.kwamix.vantage.ui.Theme.blend(left, right, (x - x1 + step / 2.0) / w));
@@ -92,28 +103,53 @@ public final class HudGraphics {
 
     /** A rounded rectangle filled with a left-to-right gradient. */
     public void roundedGradient(int x1, int y1, int x2, int y2, int radius, int left, int right) {
-        int w = x2 - x1;
-        int r = Math.min(radius, Math.min(w / 2, (y2 - y1) / 2));
-        if (w <= 0) return;
-        for (int x = x1; x < x2; x++) {
-            int inset = 0;
-            int fromEdge = Math.min(x - x1, x2 - 1 - x);
-            if (fromEdge < r) {
-                double dx = r - fromEdge - 0.5;
-                inset = (int) Math.round(r - Math.sqrt(r * r - dx * dx));
-            }
-            // merge columns that share an inset into one strip
-            int e = x + 1;
-            while (e < x2 && e - x < Math.max(1, w / 48) && Math.min(e - x1, x2 - 1 - e) >= r) e++;
-            fill(x, y1 + inset, e, y2 - inset, com.kwamix.vantage.ui.Theme.blend(left, right, (x - x1) / (double) w));
-            x = e - 1;
-        }
+        int r = Math.min(radius, Math.min((x2 - x1) / 2, (y2 - y1) / 2));
+        if (r <= 0) { hGradient(x1, y1, x2, y2, left, right); return; }
+        hGradient(x1 + r, y1, x2 - r, y2, left, right);
+        fill(x1, y1 + r, x1 + r, y2 - r, left);
+        fill(x2 - r, y1 + r, x2, y2 - r, right);
+        corners(x1, y1, x2, y2, r, left, right);
     }
 
     /** A one-pixel rounded border. */
     public void roundedOutline(int x1, int y1, int x2, int y2, int radius, int color, int inside) {
         rounded(x1, y1, x2, y2, radius, color);
         rounded(x1 + 1, y1 + 1, x2 - 1, y2 - 1, Math.max(0, radius - 1), inside);
+    }
+
+    // ---- items ----
+
+    /** Draws an item icon (16x16) with its count and durability bar. */
+    public void item(net.minecraft.world.item.ItemStack stack, int x, int y) {
+        //? if >=26.1 {
+        graphics.item(stack, x, y);
+        graphics.itemDecorations(Minecraft.getInstance().font, stack, x, y);
+        //?} else {
+        /*graphics.renderItem(stack, x, y);
+        graphics.renderItemDecorations(Minecraft.getInstance().font, stack, x, y);
+        *///?}
+    }
+
+    // ---- textures ----
+
+    /**
+     * Draws a region of a texture from assets/vantage/{@code path}, stretched to w x h and
+     * multiplied by an ARGB tint (0xFFFFFFFF draws it as-is).
+     */
+    public void image(String path, int x, int y, int w, int h, int u, int v, int regionW, int regionH,
+                      int texW, int texH, int tint) {
+        if (w <= 0 || h <= 0 || (tint >>> 24) == 0) return;
+        var id = Ids.of(path);
+        //? if >=1.21.6 {
+        graphics.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, id, x, y, u, v, w, h, regionW, regionH, texW, texH, tint);
+        //?} else if >=1.21.2 {
+        /*graphics.blit(net.minecraft.client.renderer.RenderType::guiTextured, id, x, y, u, v, w, h, regionW, regionH, texW, texH, tint);
+        *///?} else {
+        /*com.mojang.blaze3d.systems.RenderSystem.enableBlend();
+        graphics.setColor((tint >> 16 & 255) / 255f, (tint >> 8 & 255) / 255f, (tint & 255) / 255f, (tint >>> 24) / 255f);
+        graphics.blit(id, x, y, w, h, u, v, regionW, regionH, texW, texH);
+        graphics.setColor(1, 1, 1, 1);
+        *///?}
     }
 
     // ---- clipping and transforms ----
